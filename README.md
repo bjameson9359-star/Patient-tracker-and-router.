@@ -29,3 +29,11 @@ NURSEROUTE_PEPPER='replace-with-private-secret' ./NurseRoute
 ```
 
 If `NURSEROUTE_PEPPER` is unset on Linux, the program prompts for the same secret at startup. The build uses compiler warnings as lightweight lint/type checks; C++ compilation performs static type checking. The simulation has no storage, user roles, timed lockout, graphical interface, or production-grade patient-data protections.
+
+## Still to add or improve
+
+The CLI has basic patient requests, wait-time advancement, map listing, and route calculation. These areas still need more complete, easy-to-use features:
+
+- Make requesting assistance and advancing a patient's wait time clearer and easier to manage.
+- Add a visual hospital map and display the nurse's route on it during navigation.
+- Provide a viewable, standardized location-naming guide (for example: station, hallway, elevator, and room) so users can enter and recognize locations consistently.
