@@ -1,9 +1,31 @@
 # NurseRoute
-Educational simulation, not for clinical use. C++17 and OpenSSL development libraries required. Build with `cmake -S . -B build`, `cmake --build build`, then `ctest --test-dir build --output-on-failure`. Run `./build/NurseRoute` (Windows executable location depends on generator). Alternatively compile the seven application .cpp files with g++ -std=c++17 and -lcrypto; exclude tests.cpp.
 
-All data is in memory and resets on exit. Passwords use OpenSSL PBKDF2-HMAC-SHA256 (600000 iterations), random 16-byte salts, a random 32-byte process pepper, and constant-time comparison. CLI password entry is visible; no plaintext is stored in account records. Manual unlock is a backend-only trusted administrator operation demonstrated by tests; ordinary users cannot unlock themselves through the CLI. No real patient data should be entered.
+A command-line hospital simulation using a chained authentication hash table, a location binary search tree, a patient priority queue, a weighted graph with Dijkstra routing, and undo/redo stacks. The C++ backend does not depend on the CLI and can be adapted for a future GUI.
 
-Connections are bidirectional and manually specified. Location types are descriptive labels. Any existing location may be assigned to a patient. Set the nurse location explicitly before navigation. Lower patient ID wins exact ties. Assistance requests reset wait time; advance time updates all waiting patients. Travel and assistance are one undoable action. History stores before/after hospital snapshots (simple but memory-intensive); authentication is never included. Graph edges are stored in a list and converted to adjacency lists for Dijkstra. The BST indexes location vector positions and is rebuilt after deletion or history restoration. The queue is rebuilt after hospital changes to avoid stale entries. STL stacks and priority queues are used; the BST and authentication chaining are custom.
+## Windows setup
 
-## Demonstration
-Register and log in. Create locations on two floors, add explicit connections including elevator/stair links, set nurse location, add patients with differing urgency and waiting time, and use navigation. Add an isolated location to demonstrate an unreachable patient. Use undo and redo, then make a new change to clear redo. Register usernames `a` and `l` to demonstrate a collision in the 11-bucket table; account options shows anonymous chain lengths. Tests demonstrate lockout and manual unlock. No password hashes or salts are printed; inspect the User structure and registration implementation to verify storage design.
+Install a MinGW-w64 C++17 compiler and put `g++` on PATH. From Command Prompt or PowerShell in this folder, run:
+
+```text
+.\build-windows.bat
+.\run-windows.bat
+```
+
+If `NURSEROUTE_PEPPER` is not set, the program securely prompts for it at startup; enter the same private secret of at least 16 characters every time. You can also set it in PowerShell with `$env:NURSEROUTE_PEPPER = 'your-private-secret'`, or in Command Prompt with `set "NURSEROUTE_PEPPER=your-private-secret"`. Generate the secret independently, keep it private, and do not commit it to Git. Passwords are processed with PBKDF2-HMAC-SHA256 (210,000 iterations), a random per-user salt, and the pepper. Windows uses BCrypt. Accounts persist in `nurse_route_accounts.dat` in the current directory; the file stores only salted password hashes and lockout metadata, never plaintext passwords. Set `NURSEROUTE_AUTH_FILE` to choose another store path. Keep both the store and pepper private: losing or changing the pepper makes stored accounts unusable. Hospital state remains in memory only. No real patient information should be used.
+
+Register a user, then log in. Create locations (name them room, hallway, elevator, etc.), connect them with nonnegative travel costs, add patients, set the nurse's location, request assistance, and navigate. Connections are bidirectional and must be explicitly created, including between floors. The highest urgency wins; waiting time then lowest patient ID break ties. Marking a patient assisted from navigation moves the nurse to that room. Patient edits can change urgency and waiting time; advancing time affects waiting patients. Undo and redo apply only to hospital state, never authentication.
+
+Accounts lock after three failed logins, and credentials and lockouts persist across restarts. The backend exposes `unlockUser` for a trusted future administrator interface; the CLI intentionally does not expose an unauthenticated unlock. All logged-in users share the same in-memory hospital session.
+
+## Linux build and checks
+
+Requires g++ and OpenSSL development headers/libraries.
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Wpedantic -o NurseRoute main.cpp HospitalSystem.cpp AuthenticationSystem.cpp -lcrypto
+g++ -std=c++17 -Wall -Wextra -Wpedantic -o tests tests.cpp HospitalSystem.cpp AuthenticationSystem.cpp -lcrypto
+./tests
+NURSEROUTE_PEPPER='replace-with-private-secret' ./NurseRoute
+```
+
+If `NURSEROUTE_PEPPER` is unset on Linux, the program prompts for the same secret at startup. The build uses compiler warnings as lightweight lint/type checks; C++ compilation performs static type checking. The simulation has no storage, user roles, timed lockout, graphical interface, or production-grade patient-data protections.
