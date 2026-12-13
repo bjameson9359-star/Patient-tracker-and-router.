@@ -1,4 +1,12 @@
 NurseRoute.exe
-NurseRoute
+NurseRouteTests.exe
 tests
 *.o
+*.obj
+*.pdb
+*.ilk
+*.tmp
+nurse_route_accounts.dat
+nurse_route_auth_test_*.dat
+build/
+.vs/
