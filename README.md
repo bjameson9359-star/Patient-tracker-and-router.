@@ -17,7 +17,7 @@ Before running, set the same private pepper each time (minimum 16 characters):
 For PowerShell make sure to do 
     
     .\build-windows.bat
-    $env NURSEROUTE_PEPPER=replace-with-a-private-secret
+    $env:NURSEROUTE_PEPPER = "choose-a-private-secret-at-least-16-characters"
     .\run-windows.bat
 
 Optionally set `NURSEROUTE_AUTH_FILE` to choose the authentication database path. Never commit the pepper or account database.
